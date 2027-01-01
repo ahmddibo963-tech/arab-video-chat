@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: arab-video-chat
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: OWNER_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false

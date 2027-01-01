@@ -1,0 +1,1 @@
+{"dependencies":{"ws":"^8.17.0"},"description":"Arab Video Chat - standalone random video chat (outside Muse, no iframe, camera/mic work normally)","engines":{"node":">=18"},"main":"server.js","name":"arab-video-chat","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}

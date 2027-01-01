@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arab Video Chat | شات فيديو عربي عشوائي</title>
+<meta name="description" content="Arab Video Chat - مكالمات فيديو عشوائية مع ناس من كل الوطن العربي، بدون تسجيل دخول.">
+<meta name="google-site-verification" content="WGlsFQygzLWarXh15R9B-T6B43kV6Bgbq5m6otgn0ho">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#0b1220;color:#eef2f7}
+header{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;background:#101a2e;position:sticky;top:0;z-index:5}
+.logo{font-weight:800;font-size:20px}.logo span{color:#22c55e}
+.pill{background:#1b2947;border-radius:999px;padding:6px 12px;font-size:14px}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:700}
+.green{background:#22c55e;color:#04150a}.dark{background:#1b2947;color:#eef2f7}.gold{background:#f59e0b;color:#1a1000}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:#121e36;border:1px solid #22345c;border-radius:18px;padding:18px;margin-bottom:16px}
+label{display:block;margin:12px 0 6px;color:#b9c6dd}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #2b3f66;background:#0d1730;color:#fff;font-size:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.row{grid-template-columns:1fr}}
+.videos{display:grid;grid-template-columns:2fr 1fr;gap:12px}@media(max-width:640px){.videos{grid-template-columns:1fr}}
+video{width:100%;aspect-ratio:4/3;background:#000;border-radius:16px;object-fit:cover}
+#local{transform:scaleX(-1)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+#chat{height:180px;overflow:auto;background:#0d1730;border-radius:12px;padding:10px;margin-top:12px}
+#chat div{margin:4px 0}.me{color:#7dd3fc}.them{color:#fda4af}
+.pack{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0d1730;border-radius:14px;padding:14px;margin:10px 0;flex-wrap:wrap}
+.price{color:#22c55e;font-weight:800}
+.notice{color:#fbbf24;font-size:14px;line-height:1.7}
+.hidden{display:none}
+#status{font-weight:700;margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Arab <span>Video Chat</span></div>
+  <div>
+    <span class="pill">🟢 أونلاين: <b id="online">0</b></span>
+    <span class="pill">🪙 <b id="coins">0</b></span>
+    <span class="pill hidden" id="vipBadge">👑 VIP</span>
+    <span class="pill hidden" id="ownerBadge">⭐ المالك</span>
+    <button class="dark" id="shopBtn">المتجر</button>
+    <button class="dark" id="ownerBtn">🔑</button>
+  </div>
+</header>
+<main>
+  <section class="card" id="entry">
+    <h1>مكالمات فيديو عشوائية مع ناس من كل الوطن العربي</h1>
+    <p>بدون تسجيل دخول وبدون إيميل أو كلمة سر. أول خطوة: اسمح بالكاميرا والمايك حتى يشوفك ويسمعك الطرف الثاني.</p>
+    <label>اسمك (اختياري)</label>
+    <input id="name" placeholder="زائر" maxlength="30">
+    <div class="row">
+      <div><label>أنا</label><select id="gender"><option value="male">شب</option><option value="female">بنت</option></select></div>
+      <div><label>بلدي</label><select id="country"></select></div>
+      <div><label>بدي أحكي مع</label><select id="wantGender">
+        <option value="all">الكل · مجاني</option>
+        <option value="female">بنات · 6 عملات</option>
+        <option value="male">شباب · 6 عملات</option>
+      </select></div>
+      <div><label>من دولة</label><select id="wantCountry"></select></div>
+    </div>
+    <p class="notice">فلتر بنات/شباب 6 عملات لكل اتصال، وأغلب الدول 6 عملات. عضو VIP والمالك يستخدمون كل الفلاتر مجاناً. «الكل» و«كل الدول» مجاني دائماً.</p>
+    <p>بالضغط على «ابدأ المكالمة» تؤكد أن عمرك 18 سنة أو أكثر وتوافق على قواعد الاحترام: ممنوع العري والإساءة، والحظر نهائي وما في فك حظر مدفوع.</p>
+    <button class="green" id="startBtn" style="width:100%">ابدأ المكالمة · عمري 18+ · السماح بالكاميرا والمايك</button>
+    <p><button class="dark" id="startNoCam">الدخول بدون كاميرا ومايك (شات كتابي فقط)</button></p>
+    <p class="notice hidden" id="camError"></p>
+  </section>
+
+  <section class="card hidden" id="call">
+    <div id="status">عم نبحث عن شخص…</div>
+    <div class="videos">
+      <video id="remote" autoplay playsinline></video>
+      <video id="local" autoplay playsinline muted></video>
+    </div>
+    <div class="controls">
+      <button class="green" id="nextBtn">التالي ⏭</button>
+      <button class="dark" id="muteMic">كتم المايك</button>
+      <button class="dark" id="muteCam">إطفاء الكاميرا</button>
+      <button class="dark" id="blockBtn">حظر</button>
+      <button class="dark" id="reportBtn">إبلاغ</button>
+      <button class="gold" id="stopBtn">إنهاء</button>
+    </div>
+    <div id="chat"></div>
+    <div class="row" style="margin-top:10px">
+      <input id="chatInput" placeholder="اكتب رسالة…" maxlength="500">
+      <button class="green" id="sendBtn">إرسال</button>
+    </div>
+  </section>
+
+  <section class="card hidden" id="shop">
+    <h2>شحن العملات وVIP</h2>
+    <div id="packs"></div>
+    <p class="notice">العملات محفوظة على نفس الجهاز والمتصفح إذا طلعت ورجعت، بدون حساب. تغيير الجهاز أو مسح بيانات المتصفح ممكن يضيّع الرصيد.</p>
+    <button class="dark" id="closeShop">إغلاق</button>
+  </section>
+</main>
+<script>
+const COUNTRIES=['كل الدول','السعودية','الإمارات','قطر','الكويت','عمان','البحرين','الأردن','لبنان','سوريا','العراق','فلسطين','مصر','ليبيا','تونس','الجزائر','المغرب','اليمن','السودان','موريتانيا','أوروبا','أمريكا','أخرى'];
+const FREE=['سوريا','مصر','العراق','فلسطين','اليمن','ليبيا','السودان','موريتانيا','أخرى','كل الدول'];
+const $=id=>document.getElementById(id);
+let clientId=localStorage.getItem('avc_id');
+if(!clientId){clientId='c'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('avc_id',clientId);}
+let blocked=JSON.parse(localStorage.getItem('avc_blocked')||'[]');
+for(const c of COUNTRIES.slice(1)){$('country').add(new Option(c,c));}
+for(const c of COUNTRIES){$('wantCountry').add(new Option(FREE.includes(c)?c+' · مجاني':c+' · 6 عملات',c));}
+$('country').value='سوريا';
+
+async function refreshWallet(){
+  const w=await (await fetch('/api/wallet?id='+encodeURIComponent(clientId))).json();
+  $('coins').textContent=w.coins;
+  $('vipBadge').classList.toggle('hidden',!w.vip);
+  $('ownerBadge').classList.toggle('hidden',!w.owner);
+  return w;
+}
+refreshWallet();
+
+// Owner key / logout
+$('ownerBtn').onclick=async()=>{
+  const w=await refreshWallet();
+  if(w.owner){
+    if(confirm('تسجيل الخروج من وضع المالك والدخول كزائر عادي؟')){
+      await fetch('/api/owner/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:clientId})});
+      refreshWallet();
+    }
+    return;
+  }
+  const key=prompt('حط مفتاح المالك');
+  if(!key)return;
+  const r=await fetch('/api/owner',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:clientId,key})});
+  if(r.ok){alert('تم تفعيل وضع المالك ⭐');refreshWallet();}
+  else alert('المفتاح غلط');
+};
+
+// Shop
+const PACK_INFO=[['coins40','40 عملة',6],['coins65','65 عملة',10],['coins100','100 عملة',15],['coins500','500 عملة',59],['vip_monthly','VIP شهري 👑 فلاتر بدون حدود',49]];
+let packLinks={};
+fetch('/api/packs').then(r=>r.json()).then(p=>{packLinks=p;renderPacks();});
+function renderPacks(){
+  $('packs').innerHTML=PACK_INFO.map(([id,label,price])=>`
+    <div class="pack"><div><b>${label}</b><div class="price">${price} kr</div></div>
+    <button class="green" onclick="buy('${id}')">شراء بـStripe</button>
+    <button class="dark" onclick="claim('${id}')">دفعت؟ فعّل الشراء</button></div>`).join('');
+}
+window.buy=id=>{
+  const link=packLinks[id]&&packLinks[id].link;
+  if(link)window.open(link+'?client_reference_id='+encodeURIComponent(clientId+'_'+id),'_blank');
+};
+window.claim=async id=>{
+  const r=await fetch('/api/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:clientId,pack:id})});
+  const d=await r.json();
+  if(r.ok){alert('تم التفعيل ✅');refreshWallet();}
+  else if(d.error==='no_paid_session_yet')alert('لسا ما لقينا دفعتك، استنى دقيقة وجرّب مرة ثانية');
+  else alert('التفعيل غير متاح حالياً، تواصل مع صاحب الموقع');
+};
+$('shopBtn').onclick=()=>{$('shop').classList.toggle('hidden');};
+$('closeShop').onclick=()=>$('shop').classList.add('hidden');
+
+// Call logic
+let ws,pc,localStream,initiator=false;
+const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
+function status(t){$('status').textContent=t;}
+function addChat(text,cls){const d=document.createElement('div');d.className=cls;d.textContent=text;$('chat').appendChild(d);$('chat').scrollTop=1e9;}
+
+async function getMedia(){
+  try{
+    localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+  }catch(e){
+    try{localStream=await navigator.mediaDevices.getUserMedia({video:false,audio:true});}
+    catch(e2){localStream=null;}
+  }
+  if(localStream)$('local').srcObject=localStream;
+  return !!localStream;
+}
+async function start(withCam){
+  $('camError').classList.add('hidden');
+  if(withCam){
+    const ok=await getMedia();
+    if(!ok){
+      $('camError').textContent='الكاميرا والمايك ما اشتغلوا. إذا فاتح الرابط من داخل تيك توك أو تطبيق ثاني، افتحه بسفاري أو كروم واسمح بالكاميرا والمايك لما يطلب الإذن. وإذا رفضت الإذن قبل، فعّله من إعدادات الموقع بالمتصفح (علامة القفل جنب العنوان ← إعدادات الموقع ← سماح)، وبعدين اضغط الزر مرة ثانية.';
+      $('camError').classList.remove('hidden');
+      return;
+    }
+  }
+  $('entry').classList.add('hidden');$('call').classList.remove('hidden');
+  connect();
+}
+$('startBtn').onclick=()=>start(true);
+$('startNoCam').onclick=()=>start(false);
+
+function connect(){
+  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
+  ws.onopen=()=>ws.send(JSON.stringify({t:'join',id:clientId,name:$('name').value||'زائر',
+    gender:$('gender').value,country:$('country').value,
+    wantGender:$('wantGender').value,wantCountry:$('wantCountry').value,blocked}));
+  ws.onmessage=async ev=>{
+    const m=JSON.parse(ev.data);
+    if(m.t==='online')$('online').textContent=m.n;
+    else if(m.t==='wallet')refreshWallet();
+    else if(m.t==='waiting')status('عم نبحث عن شخص…');
+    else if(m.t==='need_coins'){status('ما عندك عملات كافية لهالفلتر ('+m.cost+' عملات). اشحن من المتجر أو اختر «الكل».');$('shop').classList.remove('hidden');}
+    else if(m.t==='matched'){initiator=m.initiator;status('متصل مع '+m.partner.name+' · '+m.partner.country);await setupPeer();}
+    else if(m.t==='signal')await onSignal(m.data);
+    else if(m.t==='chat')addChat(m.text,'them');
+    else if(m.t==='partner_left'){status('الطرف الثاني طلع. اضغط «التالي».');closePeer();}
+    else if(m.t==='blocked'){if(m.id){blocked.push(m.id);localStorage.setItem('avc_blocked',JSON.stringify(blocked));}status('تم الحظر. اضغط «التالي».');closePeer();}
+    else if(m.t==='reported')alert('تم الإبلاغ، شكراً');
+  };
+}
+async function setupPeer(){
+  closePeer();
+  pc=new RTCPeerConnection(ICE);
+  if(localStream)localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+  pc.ontrack=e=>{$('remote').srcObject=e.streams[0];};
+  pc.onicecandidate=e=>{if(e.candidate)ws.send(JSON.stringify({t:'signal',data:{candidate:e.candidate}}));};
+  if(initiator){
+    const offer=await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    ws.send(JSON.stringify({t:'signal',data:{sdp:pc.localDescription}}));
+  }
+}
+async function onSignal(data){
+  if(!pc)await setupPeer();
+  if(data.sdp){
+    await pc.setRemoteDescription(data.sdp);
+    if(data.sdp.type==='offer'){
+      const ans=await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      ws.send(JSON.stringify({t:'signal',data:{sdp:pc.localDescription}}));
+    }
+  }else if(data.candidate){try{await pc.addIceCandidate(data.candidate);}catch(e){}}
+}
+function closePeer(){if(pc){pc.close();pc=null;}$('remote').srcObject=null;}
+$('nextBtn').onclick=()=>{closePeer();status('عم نبحث عن شخص…');ws&&ws.send(JSON.stringify({t:'next'}));};
+$('stopBtn').onclick=()=>{ws&&ws.send(JSON.stringify({t:'stop'}));closePeer();$('call').classList.add('hidden');$('entry').classList.remove('hidden');};
+$('muteMic').onclick=e=>{if(localStream){const t=localStream.getAudioTracks()[0];if(t){t.enabled=!t.enabled;e.target.textContent=t.enabled?'كتم المايك':'تشغيل المايك';}}};
+$('muteCam').onclick=e=>{if(localStream){const t=localStream.getVideoTracks()[0];if(t){t.enabled=!t.enabled;e.target.textContent=t.enabled?'إطفاء الكاميرا':'تشغيل الكاميرا';}}};
+$('blockBtn').onclick=()=>ws&&ws.send(JSON.stringify({t:'block'}));
+$('reportBtn').onclick=()=>ws&&ws.send(JSON.stringify({t:'report'}));
+function sendChat(){const v=$('chatInput').value.trim();if(!v||!ws)return;ws.send(JSON.stringify({t:'chat',text:v}));addChat(v,'me');$('chatInput').value='';}
+$('sendBtn').onclick=sendChat;
+$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
+</script>
+</body>
+</html>
