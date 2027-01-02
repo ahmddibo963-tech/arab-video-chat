@@ -5,108 +5,57 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arab Video Chat | شات فيديو عربي عشوائي</title>
 <meta name="description" content="Arab Video Chat - مكالمات فيديو عشوائية مع ناس من كل الوطن العربي، بدون تسجيل دخول.">
+<meta name="theme-color" content="#0b1220">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Arab Video Chat">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta name="google-site-verification" content="WGlsFQygzLWarXh15R9B-T6B43kV6Bgbq5m6otgn0ho">
 <style>
-*{box-sizing:border-box}
-html,body{height:100%}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#f4f7fb;background:#070d1a;overflow-x:hidden}
-.bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(60% 50% at 20% 15%,rgba(34,197,94,.35),transparent 60%),radial-gradient(55% 45% at 85% 20%,rgba(59,130,246,.35),transparent 60%),radial-gradient(50% 45% at 50% 95%,rgba(168,85,247,.28),transparent 60%),linear-gradient(160deg,#0a1428,#070d1a 55%,#0b1a12)}
-.bg::after{content:"";position:absolute;inset:0;backdrop-filter:blur(60px);background:rgba(7,13,26,.35)}
-header{position:fixed;top:0;right:0;left:0;z-index:20;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(10,18,36,.55);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08)}
-.logo{font-weight:900;font-size:21px;letter-spacing:.2px}.logo span{color:#22c55e}
-.hgroup{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.pill{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:6px 12px;font-size:14px}
-button{cursor:pointer;border:0;border-radius:14px;padding:12px 18px;font-size:16px;font-weight:800;font-family:inherit;transition:transform .12s,filter .12s}
-button:hover{filter:brightness(1.1)}button:active{transform:scale(.98)}
-.green{background:linear-gradient(135deg,#22c55e,#16a34a);color:#04150a}
-.dark{background:rgba(255,255,255,.10);color:#f4f7fb;border:1px solid rgba(255,255,255,.14)}
-.gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#1a1000}
-main{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:96px 16px 110px}
-.card{width:100%;max-width:540px;background:rgba(13,23,48,.62);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:28px 26px;backdrop-filter:blur(20px);box-shadow:0 24px 60px rgba(0,0,0,.45)}
-.card h1{margin:0 0 8px;font-size:27px;line-height:1.35;text-align:center}
-.sub{margin:0 0 6px;text-align:center;color:#b9c6dd;line-height:1.7}
-label{display:block;margin:14px 0 6px;color:#b9c6dd;font-size:14px;font-weight:700}
-input,select{width:100%;padding:13px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(7,13,26,.65);color:#fff;font-size:16px;font-family:inherit}
-input:focus,select:focus{outline:2px solid rgba(34,197,94,.6);border-color:transparent}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#startBtn{width:100%;margin-top:20px;padding:16px;font-size:18px;border-radius:16px;box-shadow:0 10px 30px rgba(34,197,94,.35)}
-#startNoCam{width:100%;margin-top:10px}
-.notice{color:#fbbf24;font-size:13.5px;line-height:1.8}
-.legal{color:#93a5c4;font-size:13px;line-height:1.8;text-align:center}
-.hidden{display:none!important}
-/* Call screen */
-#call{position:fixed;inset:0;z-index:15;background:#000}
-#remote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
-#local{position:absolute;left:16px;bottom:104px;width:170px;aspect-ratio:3/4;object-fit:cover;border-radius:18px;border:2px solid rgba(255,255,255,.35);transform:scaleX(-1);background:#111;box-shadow:0 12px 32px rgba(0,0,0,.5)}
-#status{position:absolute;top:76px;right:50%;transform:translateX(50%);background:rgba(7,13,26,.65);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:9px 18px;font-weight:800;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
-.controls{position:absolute;bottom:22px;right:50%;transform:translateX(50%);display:flex;gap:10px;flex-wrap:wrap;justify-content:center;background:rgba(7,13,26,.6);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:12px;max-width:96vw}
-.chatpanel{position:absolute;right:16px;bottom:104px;width:300px;max-width:calc(100vw - 32px);background:rgba(7,13,26,.55);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:10px}
-#chat{height:150px;overflow:auto;padding:4px 6px}
-#chat div{margin:5px 0;line-height:1.5;word-break:break-word}.me{color:#7dd3fc}.them{color:#fda4af}
-.chatrow{display:flex;gap:8px;margin-top:8px}.chatrow input{flex:1}.chatrow button{padding:12px 16px}
-/* Shop modal */
-#shop{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(3,6,14,.65);backdrop-filter:blur(8px);padding:16px}
-.shopcard{width:100%;max-width:520px;max-height:88dvh;overflow:auto;background:rgba(13,23,48,.92);border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:24px}
-.shopcard h2{margin-top:0;text-align:center}
-.pack{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px;margin:10px 0;flex-wrap:wrap}
-.price{color:#22c55e;font-weight:900}
-#closeShop{width:100%;margin-top:8px}
-/* Socials bottom-left */
-.socials{position:fixed;left:16px;bottom:16px;z-index:25;display:flex;gap:10px;direction:ltr}
-.socials a{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(10,18,36,.65);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(12px);transition:transform .15s,background .15s}
-.socials a:hover{transform:translateY(-3px);background:rgba(34,197,94,.35)}
-.socials svg{width:22px;height:22px;fill:#fff}
-@media(max-width:640px){
-  .row{grid-template-columns:1fr 1fr}
-  .card{padding:22px 18px}.card h1{font-size:23px}
-  .logo{font-size:17px}.pill{font-size:12.5px;padding:5px 9px}
-  header button{padding:8px 12px;font-size:14px}
-  #local{width:104px;bottom:178px}
-  .chatpanel{bottom:178px;width:220px}
-  #chat{height:64px}
-  .controls{gap:7px;padding:9px}.controls button{padding:10px 12px;font-size:14px}
-  .socials a{width:42px;height:42px}
-}
-
-/* Landing */
-#landing{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:90px 20px 110px;background:radial-gradient(70% 55% at 50% 30%,rgba(34,197,94,.30),transparent 65%),radial-gradient(50% 40% at 15% 85%,rgba(59,130,246,.35),transparent 60%),radial-gradient(50% 40% at 88% 80%,rgba(168,85,247,.30),transparent 60%)}
-#landing .hero-logo{font-size:52px;font-weight:900;line-height:1.15;text-shadow:0 8px 40px rgba(0,0,0,.5)}
-#landing .hero-logo span{color:#22c55e}
-#landing .tagline{font-size:19px;color:#dbe6f5;margin:14px 0 6px;line-height:1.8}
-#landing .hero-btns{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px;margin-top:28px}
-#landing .hero-btns button{padding:17px;font-size:18px;border-radius:16px}
-#landingStart{box-shadow:0 12px 36px rgba(34,197,94,.45)}
-@media(max-width:640px){#landing .hero-logo{font-size:38px}#landing .tagline{font-size:16px}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#0b1220;color:#eef2f7}
+header{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;background:#101a2e;position:sticky;top:0;z-index:5}
+.logo{font-weight:800;font-size:20px}.logo span{color:#22c55e}
+.pill{background:#1b2947;border-radius:999px;padding:6px 12px;font-size:14px}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:700}
+.green{background:#22c55e;color:#04150a}.dark{background:#1b2947;color:#eef2f7}.gold{background:#f59e0b;color:#1a1000}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:#121e36;border:1px solid #22345c;border-radius:18px;padding:18px;margin-bottom:16px}
+label{display:block;margin:12px 0 6px;color:#b9c6dd}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #2b3f66;background:#0d1730;color:#fff;font-size:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.row{grid-template-columns:1fr}}
+.videos{display:grid;grid-template-columns:2fr 1fr;gap:12px}@media(max-width:640px){.videos{grid-template-columns:1fr}}
+video{width:100%;aspect-ratio:4/3;background:#000;border-radius:16px;object-fit:cover}
+#local{transform:scaleX(-1)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+#chat{height:180px;overflow:auto;background:#0d1730;border-radius:12px;padding:10px;margin-top:12px}
+#chat div{margin:4px 0}.me{color:#7dd3fc}.them{color:#fda4af}
+.pack{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0d1730;border-radius:14px;padding:14px;margin:10px 0;flex-wrap:wrap}
+.price{color:#22c55e;font-weight:800}
+.notice{color:#fbbf24;font-size:14px;line-height:1.7}
+.hidden{display:none}
+#status{font-weight:700;margin:10px 0}
 </style>
 </head>
 <body>
-<div class="bg"></div>
 <header>
   <div class="logo">Arab <span>Video Chat</span></div>
-  <div class="hgroup">
+  <div>
     <span class="pill">🟢 أونلاين: <b id="online">0</b></span>
     <span class="pill">🪙 <b id="coins">0</b></span>
     <span class="pill hidden" id="vipBadge">👑 VIP</span>
     <span class="pill hidden" id="ownerBadge">⭐ المالك</span>
+    <button class="green hidden" id="installBtn">📲 نزّل التطبيق</button>
     <button class="dark" id="shopBtn">المتجر</button>
     <button class="dark" id="ownerBtn">🔑</button>
   </div>
 </header>
-<section id="landing">
-  <div class="hero-logo">Arab<br><span>Video Chat</span></div>
-  <p class="tagline">مكالمات فيديو عشوائية مع ناس من كل الوطن العربي<br>بدون تسجيل دخول · مجاني للكل وكل الدول</p>
-  <div class="hero-btns">
-    <button class="green" id="landingStart">ابدأ الدردشة 🎥</button>
-    <button class="dark" id="landingText">دخول كتابي بدون كاميرا</button>
-    <button class="gold" id="landingShop">المتجر 🪙</button>
-  </div>
-  <p class="legal" style="margin-top:22px">الدخول للبالغين 18+ فقط · ممنوع العري والإساءة</p>
-</section>
-<main class="hidden" id="setupMain">
+<main>
   <section class="card" id="entry">
-    <button class="dark" id="backBtn" style="padding:8px 14px;font-size:14px">→ رجوع</button>
-    <h1>اختر إعدادات الدردشة</h1>
-    <p class="sub">بدون تسجيل دخول وبدون إيميل أو كلمة سر.<br>اسمح بالكاميرا والمايك حتى يشوفك ويسمعك الطرف الثاني.</p>
+    <h1>مكالمات فيديو عشوائية مع ناس من كل الوطن العربي</h1>
+    <p>بدون تسجيل دخول وبدون إيميل أو كلمة سر. أول خطوة: اسمح بالكاميرا والمايك حتى يشوفك ويسمعك الطرف الثاني.</p>
     <label>اسمك (اختياري)</label>
     <input id="name" placeholder="زائر" maxlength="30">
     <div class="row">
@@ -120,61 +69,40 @@ input:focus,select:focus{outline:2px solid rgba(34,197,94,.6);border-color:trans
       <div><label>من دولة</label><select id="wantCountry"></select></div>
     </div>
     <p class="notice">فلتر بنات/شباب 6 عملات لكل اتصال، وأغلب الدول 6 عملات. عضو VIP والمالك يستخدمون كل الفلاتر مجاناً. «الكل» و«كل الدول» مجاني دائماً.</p>
-    <button class="green" id="startBtn">ابدأ المكالمة · عمري 18+</button>
-    <button class="dark" id="startNoCam">الدخول بدون كاميرا ومايك (شات كتابي فقط)</button>
-    <p class="legal">بالضغط على «ابدأ المكالمة» تؤكد أن عمرك 18 سنة أو أكثر وتوافق على قواعد الاحترام: ممنوع العري والإساءة، والحظر نهائي.</p>
+    <p>بالضغط على «ابدأ المكالمة» تؤكد أن عمرك 18 سنة أو أكثر وتوافق على قواعد الاحترام: ممنوع العري والإساءة، والحظر نهائي وما في فك حظر مدفوع.</p>
+    <button class="green" id="startBtn" style="width:100%">ابدأ المكالمة · عمري 18+ · السماح بالكاميرا والمايك</button>
+    <p><button class="dark" id="startNoCam">الدخول بدون كاميرا ومايك (شات كتابي فقط)</button></p>
     <p class="notice hidden" id="camError"></p>
   </section>
-</main>
 
-<section class="hidden" id="call">
-  <video id="remote" autoplay playsinline></video>
-  <video id="local" autoplay playsinline muted></video>
-  <div id="status">عم نبحث عن شخص…</div>
-  <div class="chatpanel">
+  <section class="card hidden" id="call">
+    <div id="status">عم نبحث عن شخص…</div>
+    <div class="videos">
+      <video id="remote" autoplay playsinline></video>
+      <video id="local" autoplay playsinline muted></video>
+    </div>
+    <div class="controls">
+      <button class="green" id="nextBtn">التالي ⏭</button>
+      <button class="dark" id="muteMic">كتم المايك</button>
+      <button class="dark" id="muteCam">إطفاء الكاميرا</button>
+      <button class="dark" id="blockBtn">حظر</button>
+      <button class="dark" id="reportBtn">إبلاغ</button>
+      <button class="gold" id="stopBtn">إنهاء</button>
+    </div>
     <div id="chat"></div>
-    <div class="chatrow">
+    <div class="row" style="margin-top:10px">
       <input id="chatInput" placeholder="اكتب رسالة…" maxlength="500">
       <button class="green" id="sendBtn">إرسال</button>
     </div>
-  </div>
-  <div class="controls">
-    <button class="green" id="nextBtn">التالي ⏭</button>
-    <button class="dark" id="muteMic">كتم المايك</button>
-    <button class="dark" id="muteCam">إطفاء الكاميرا</button>
-    <button class="dark" id="blockBtn">حظر</button>
-    <button class="dark" id="reportBtn">إبلاغ</button>
-    <button class="gold" id="stopBtn">إنهاء</button>
-  </div>
-</section>
+  </section>
 
-<section class="hidden" id="shop">
-  <div class="shopcard">
+  <section class="card hidden" id="shop">
     <h2>شحن العملات وVIP</h2>
     <div id="packs"></div>
-    <div class="pack" style="flex-direction:column;align-items:stretch">
-      <b>اختر عدد العملات بنفسك 🎯</b>
-      <div style="color:#b9c6dd;font-size:14px">كل 6 عملات بـ1 كرون</div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <input id="customCoins" type="number" min="18" max="6000" step="6" value="30" style="flex:1">
-        <div class="price" id="customPrice" style="white-space:nowrap">= 5 kr</div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="green" id="customBuy">شراء بـStripe</button>
-        <button class="dark" id="customClaim">دفعت؟ فعّل الشراء</button>
-      </div>
-    </div>
     <p class="notice">العملات محفوظة على نفس الجهاز والمتصفح إذا طلعت ورجعت، بدون حساب. تغيير الجهاز أو مسح بيانات المتصفح ممكن يضيّع الرصيد.</p>
     <button class="dark" id="closeShop">إغلاق</button>
-  </div>
-</section>
-
-<nav class="socials" id="socials" aria-label="حسابات التواصل">
-  <a id="socYoutube" href="https://youtube.com/@itsahm3d" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.8 12l-6.2 3.6Z"/></svg></a>
-  <a id="socInstagram" href="https://www.instagram.com/ahmd_king26" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.9.1-3.2 0-3.6 0-4.8-.1-3.3-.1-4.8-1.7-4.9-4.9-.1-1.3-.1-1.6-.1-4.8s0-3.6.1-4.8C2.4 4 4 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2Zm0 3.6a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4Zm0 10.2a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9Z"/></svg></a>
-  <a id="socTiktok" href="https://www.tiktok.com/@itsahmed6460" target="_blank" rel="noopener" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24"><path d="M19.6 6.3a5 5 0 0 1-3.5-4.3V1.6h-3.4v13.6a2.9 2.9 0 1 1-2-2.7V9a6.3 6.3 0 1 0 5.4 6.2V8.7a8.3 8.3 0 0 0 4.7 1.5V6.8c-.4 0-.8-.2-1.2-.5Z"/></svg></a>
-  <a id="socSnapchat" href="https://snapchat.com/t/31Mrtxru" target="_blank" rel="noopener" aria-label="Snapchat" title="Snapchat"><svg viewBox="0 0 24 24"><path d="M12 2c3 0 5.4 2.6 5.4 6 0 1 .1 2 .3 2.9.2.7 1 .9 1.7.6.4-.2 1-.4 1.4-.1.5.3.4 1-.1 1.4-.6.5-1.4.9-2 1.3-.3.2-.4.5-.2.8.5.9 1.4 1.6 2.5 1.9.4.1.6.6.3.9-.6.7-1.8 1-2.9 1.1-.3 0-.5.2-.7.4-.3.4-.8.6-1.3.5-.6-.1-1.2-.4-1.9-.4s-1.3.3-1.9.4c-.5.1-1-.1-1.3-.5-.2-.2-.4-.4-.7-.4-1.1-.1-2.3-.4-2.9-1.1-.3-.3-.1-.8.3-.9 1.1-.3 2-1 2.5-1.9.2-.3.1-.6-.2-.8-.6-.4-1.4-.8-2-1.3-.5-.4-.6-1.1-.1-1.4.4-.3 1-.1 1.4.1.7.3 1.5.1 1.7-.6.2-.9.3-1.9.3-2.9C6.6 4.6 9 2 12 2Z"/></svg></a>
-</nav>
+  </section>
+</main>
 <script>
 const COUNTRIES=['كل الدول','السعودية','الإمارات','قطر','الكويت','عمان','البحرين','الأردن','لبنان','سوريا','العراق','فلسطين','مصر','ليبيا','تونس','الجزائر','المغرب','اليمن','السودان','موريتانيا','أوروبا','أمريكا','أخرى'];
 const FREE=['سوريا','مصر','العراق','فلسطين','اليمن','ليبيا','السودان','موريتانيا','أخرى','كل الدول'];
@@ -213,7 +141,7 @@ $('ownerBtn').onclick=async()=>{
 };
 
 // Shop
-const PACK_INFO=[['coins18','18 عملة',3],['coins40','40 عملة',6],['coins65','65 عملة',10],['coins100','100 عملة',15],['coins500','500 عملة',59],['vip_monthly','VIP شهري 👑 فلاتر بدون حدود',49]];
+const PACK_INFO=[['coins40','40 عملة',6],['coins65','65 عملة',10],['coins100','100 عملة',15],['coins500','500 عملة',59],['vip_monthly','VIP شهري 👑 فلاتر بدون حدود',49]];
 let packLinks={};
 fetch('/api/packs').then(r=>r.json()).then(p=>{packLinks=p;renderPacks();});
 function renderPacks(){
@@ -225,7 +153,6 @@ function renderPacks(){
 window.buy=id=>{
   const link=packLinks[id]&&packLinks[id].link;
   if(link)window.open(link+'?client_reference_id='+encodeURIComponent(clientId+'_'+id),'_blank');
-  else alert('هالباقة لسا عم تتجهز، جرّب باقة ثانية هلا');
 };
 window.claim=async id=>{
   const r=await fetch('/api/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:clientId,pack:id})});
@@ -253,22 +180,8 @@ async function getMedia(){
   if(localStream)$('local').srcObject=localStream;
   return !!localStream;
 }
-function filterCost(){
-  let c=0;
-  if($('wantGender').value!=='all')c+=6;
-  if(!FREE.includes($('wantCountry').value))c+=6;
-  return c;
-}
 async function start(withCam){
   $('camError').classList.add('hidden');
-  const w=await refreshWallet();
-  const cost=filterCost();
-  if(!w.owner&&!w.vip&&w.coins<cost){
-    $('camError').textContent='ما عندك عملات كافية لهالفلتر ('+cost+' عملات، رصيدك '+w.coins+'). اشحن من المتجر أو اختر «الكل» و«كل الدول» مجانًا.';
-    $('camError').classList.remove('hidden');
-    $('shop').classList.remove('hidden');
-    return;
-  }
   if(withCam){
     const ok=await getMedia();
     if(!ok){
@@ -277,14 +190,13 @@ async function start(withCam){
       return;
     }
   }
-  $('entry').classList.add('hidden');$('call').classList.remove('hidden');$('socials').classList.add('hidden');
+  $('entry').classList.add('hidden');$('call').classList.remove('hidden');
   connect();
 }
 $('startBtn').onclick=()=>start(true);
 $('startNoCam').onclick=()=>start(false);
 
 function connect(){
-  if(ws){try{ws.close();}catch(e){}}
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
   ws.onopen=()=>ws.send(JSON.stringify({t:'join',id:clientId,name:$('name').value||'زائر',
     gender:$('gender').value,country:$('country').value,
@@ -328,7 +240,7 @@ async function onSignal(data){
 }
 function closePeer(){if(pc){pc.close();pc=null;}$('remote').srcObject=null;}
 $('nextBtn').onclick=()=>{closePeer();status('عم نبحث عن شخص…');ws&&ws.send(JSON.stringify({t:'next'}));};
-$('stopBtn').onclick=()=>{if(ws){try{ws.send(JSON.stringify({t:'stop'}));ws.close();}catch(e){}ws=null;}closePeer();$('call').classList.add('hidden');$('entry').classList.remove('hidden');$('socials').classList.remove('hidden');refreshWallet();};
+$('stopBtn').onclick=()=>{ws&&ws.send(JSON.stringify({t:'stop'}));closePeer();$('call').classList.add('hidden');$('entry').classList.remove('hidden');};
 $('muteMic').onclick=e=>{if(localStream){const t=localStream.getAudioTracks()[0];if(t){t.enabled=!t.enabled;e.target.textContent=t.enabled?'كتم المايك':'تشغيل المايك';}}};
 $('muteCam').onclick=e=>{if(localStream){const t=localStream.getVideoTracks()[0];if(t){t.enabled=!t.enabled;e.target.textContent=t.enabled?'إطفاء الكاميرا':'تشغيل الكاميرا';}}};
 $('blockBtn').onclick=()=>ws&&ws.send(JSON.stringify({t:'block'}));
@@ -336,31 +248,37 @@ $('reportBtn').onclick=()=>ws&&ws.send(JSON.stringify({t:'report'}));
 function sendChat(){const v=$('chatInput').value.trim();if(!v||!ws)return;ws.send(JSON.stringify({t:'chat',text:v}));addChat(v,'me');$('chatInput').value='';}
 $('sendBtn').onclick=sendChat;
 $('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
+</script>
 
-
-// Custom coins: 6 coins = 1 kr
-function customCoinsVal(){const n=parseInt($('customCoins').value,10);return isNaN(n)?0:Math.max(18,Math.min(6000,n));}
-function updateCustomPrice(){$('customPrice').textContent='= '+Math.ceil(customCoinsVal()/6)+' kr';}
-$('customCoins').addEventListener('input',updateCustomPrice);updateCustomPrice();
-$('customBuy').onclick=()=>{
-  const coins=customCoinsVal();const kr=Math.ceil(coins/6);
-  localStorage.setItem('avc_custom_coins',coins);
-  const link=packLinks.custom&&packLinks.custom.link;
-  if(!link){alert('هالخيار لسا عم يتجهز، جرّب باقة ثانية هلا');return;}
-  alert('ادفع '+kr+' kr بالضبط بصفحة Stripe، وبعد الدفع ارجع واضغط «دفعت؟ فعّل الشراء»');
-  window.open(link+'?client_reference_id='+encodeURIComponent(clientId+'_custom_'+coins),'_blank');
-};
-$('customClaim').onclick=()=>{
-  const coins=parseInt(localStorage.getItem('avc_custom_coins')||customCoinsVal(),10);
-  claim('custom_'+coins);
-};
-
-// Landing flow
-function showSetup(){$('landing').classList.add('hidden');$('setupMain').classList.remove('hidden');}
-$('landingStart').onclick=showSetup;
-$('landingText').onclick=showSetup;
-$('landingShop').onclick=()=>{$('shop').classList.remove('hidden');};
-$('backBtn').onclick=()=>{$('setupMain').classList.add('hidden');$('landing').classList.remove('hidden');};
+<script>
+// PWA: install on phone home screen / desktop, without touching camera or payments.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+(function () {
+  const btn = document.getElementById('installBtn');
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (standalone) return;
+  let deferred = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault(); deferred = e; btn.classList.remove('hidden');
+  });
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (isIOS) btn.classList.remove('hidden');
+  btn.onclick = async () => {
+    if (deferred) {
+      deferred.prompt();
+      const choice = await deferred.userChoice.catch(() => null);
+      if (choice && choice.outcome === 'accepted') btn.classList.add('hidden');
+      deferred = null;
+    } else if (isIOS) {
+      alert('لتنزيل التطبيق على شاشة جوالك:\n1) افتح الرابط بـSafari\n2) اضغط زر المشاركة ⬆️ تحت\n3) اختر «إضافة إلى الشاشة الرئيسية»\n4) اضغط «إضافة»');
+    } else {
+      alert('لتنزيل التطبيق: افتح قائمة المتصفح ⋮ واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
+    }
+  };
+  window.addEventListener('appinstalled', () => btn.classList.add('hidden'));
+})();
 </script>
 </body>
 </html>
