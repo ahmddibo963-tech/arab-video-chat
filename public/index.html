@@ -98,6 +98,17 @@ video{width:100%;aspect-ratio:4/3;background:#000;border-radius:16px;object-fit:
 
   <section class="card hidden" id="shop">
     <h2>شحن العملات وVIP</h2>
+    <div class="pack">
+      <div style="flex:1;min-width:200px">
+        <b>🪙 اشتري قد ما بدك عملات</b>
+        <label for="customCoins" style="margin:8px 0 6px">كم عملة بدك؟ اكتب العدد هون</label>
+        <input id="customCoins" type="number" inputmode="numeric" min="1" max="10000" step="1" placeholder="مثال: 5">
+        <div class="price" id="customPrice" style="margin-top:8px">اكتب عدد العملات وبيطلع لك حقها</div>
+        <div class="notice" id="customHint">العملة بـ0.15 كرون، وأقل دفعة عند Stripe هي 3 كرون (يعني 20 عملة بـ3 كرون).</div>
+      </div>
+      <button class="green" id="customBuy">شراء بـStripe</button>
+      <button class="dark" id="customClaim">دفعت؟ فعّل الشراء</button>
+    </div>
     <div id="packs"></div>
     <p class="notice">العملات محفوظة على نفس الجهاز والمتصفح إذا طلعت ورجعت، بدون حساب. تغيير الجهاز أو مسح بيانات المتصفح ممكن يضيّع الرصيد.</p>
     <button class="dark" id="closeShop">إغلاق</button>
@@ -161,6 +172,57 @@ window.claim=async id=>{
   else if(d.error==='no_paid_session_yet')alert('لسا ما لقينا دفعتك، استنى دقيقة وجرّب مرة ثانية');
   else alert('التفعيل غير متاح حالياً، تواصل مع صاحب الموقع');
 };
+// Custom coin amount: type e.g. 5 coins, price shows instantly. Same pricing
+// as the server (0.15 kr/coin, Stripe minimum charge 3 kr); the server
+// recomputes and charges its own price, this is only the display.
+function customPriceOre(n){return Math.max(300,n*15);}
+function fmtKr(ore){return (ore/100).toFixed(2).replace(/\.?0+$/,'')+' kr';}
+function updateCustomPrice(){
+  const n=parseInt($('customCoins').value,10);
+  if(!Number.isInteger(n)||n<1||n>10000){
+    $('customPrice').textContent='اكتب عدد العملات وبيطلع لك حقها';
+    return null;
+  }
+  $('customPrice').textContent=n+' عملة = '+fmtKr(customPriceOre(n));
+  $('customHint').textContent=n<20
+    ? 'أقل دفعة عند Stripe هي 3 كرون، فـ20 عملة بنفس السعر (3 كرون).'
+    : 'العملة بـ0.15 كرون، وأقل دفعة عند Stripe هي 3 كرون (يعني 20 عملة بـ3 كرون).';
+  return n;
+}
+$('customCoins').addEventListener('input',updateCustomPrice);
+$('customBuy').onclick=async()=>{
+  const n=updateCustomPrice();
+  if(!n){alert('اكتب كم عملة بدك أولاً، مثال: 5');$('customCoins').focus();return;}
+  $('customBuy').disabled=true;
+  try{
+    const r=await fetch('/api/checkout/custom',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({id:clientId,coins:n})});
+    const d=await r.json();
+    if(r.ok&&d.url)location.href=d.url;
+    else{alert('الشراء غير متاح حالياً، جرّب بعد شوي');$('customBuy').disabled=false;}
+  }catch(e){alert('الشراء غير متاح حالياً، جرّب بعد شوي');$('customBuy').disabled=false;}
+};
+async function claimCustom(sessionId){
+  const r=await fetch('/api/claim',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({id:clientId,pack:'custom',sessionId:sessionId||undefined})});
+  const d=await r.json();
+  if(r.ok){alert('تم التفعيل ✅ رصيدك صار '+d.coins+' عملة');refreshWallet();return true;}
+  if(d.error==='no_paid_session_yet')alert('لسا ما لقينا دفعتك، استنى دقيقة وجرّب مرة ثانية');
+  else alert('التفعيل غير متاح حالياً، تواصل مع صاحب الموقع');
+  return false;
+}
+$('customClaim').onclick=()=>claimCustom();
+// Returning from Stripe Checkout: activate the custom purchase automatically.
+(function(){
+  const q=new URLSearchParams(location.search);
+  if(q.get('paid')==='custom'){
+    $('shop').classList.remove('hidden');
+    claimCustom(q.get('session_id'));
+    history.replaceState(null,'',location.pathname);
+  }else if(q.get('cancelled')){
+    history.replaceState(null,'',location.pathname);
+  }
+})();
 $('shopBtn').onclick=()=>{$('shop').classList.toggle('hidden');};
 $('closeShop').onclick=()=>$('shop').classList.add('hidden');
 
