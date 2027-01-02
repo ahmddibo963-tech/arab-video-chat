@@ -19,6 +19,19 @@ const PACKS = {
 };
 const FREE_COUNTRIES = ['سوريا','مصر','العراق','فلسطين','اليمن','ليبيا','السودان','موريتانيا','أخرى','كل الدول'];
 const FILTER_COST = 6;
+// Custom coin purchase: user types how many coins they want (e.g. 5) and the
+// price is calculated for them. Rate matches the packs (40 coins = 6 kr =>
+// 0.15 kr/coin = 15 öre). Stripe's minimum SEK charge is 3.00 kr, so any
+// amount below 20 coins still costs 3 kr (20 coins = exactly 3 kr).
+const CUSTOM_COIN_ORE = 15;
+const CUSTOM_MIN_ORE = 300;
+const CUSTOM_MAX_COINS = 10000;
+function customCoinsValid(coins) {
+  return Number.isInteger(coins) && coins >= 1 && coins <= CUSTOM_MAX_COINS;
+}
+function customPriceOre(coins) {
+  return Math.max(CUSTOM_MIN_ORE, coins * CUSTOM_COIN_ORE);
+}
 
 // wallets: clientId -> {coins, vipUntil, owner}
 const wallets = new Map();
@@ -73,24 +86,90 @@ const server = http.createServer(async (req, res) => {
     wallet(id).owner = false;
     return sendJson(res, 200, walletView(id));
   }
-  if (url.pathname === '/api/claim' && req.method === 'POST') {
-    const { id, pack } = await readBody(req);
-    if (!PACKS[pack]) return sendJson(res, 400, { error: 'unknown_pack' });
+  if (url.pathname === '/api/checkout/custom' && req.method === 'POST') {
+    // Dynamic-price Stripe Checkout for a user-chosen coin amount. The price
+    // is computed here on the server (never trusted from the client) and the
+    // coin amount is stored in session metadata for the claim check below.
+    const { id, coins } = await readBody(req);
+    const n = Number(coins);
+    if (!id || !customCoinsValid(n)) return sendJson(res, 400, { error: 'invalid_coins', max: CUSTOM_MAX_COINS });
     if (!STRIPE_SECRET_KEY) return sendJson(res, 503, { error: 'stripe_not_configured' });
+    const priceOre = customPriceOre(n);
+    const origin = `https://${req.headers.host}`;
     try {
-      // Find a paid checkout session for this client+pack not yet claimed.
-      const ref = `${id}_${pack}`;
-      const r = await fetch('https://api.stripe.com/v1/checkout/sessions?limit=100', {
-        headers: { Authorization: `Bearer ${STRIPE_SECRET_KEY}` },
+      const body = new URLSearchParams({
+        mode: 'payment',
+        success_url: `${origin}/?paid=custom&session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${origin}/?cancelled=1`,
+        client_reference_id: `${id}_custom_${n}`,
+        'metadata[kind]': 'custom_coins',
+        'metadata[client_id]': String(id),
+        'metadata[coins]': String(n),
+        'line_items[0][quantity]': '1',
+        'line_items[0][price_data][currency]': 'sek',
+        'line_items[0][price_data][unit_amount]': String(priceOre),
+        'line_items[0][price_data][product_data][name]': `${n} عملة - Arab Video Chat`,
+      });
+      const r = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${STRIPE_SECRET_KEY}`,
+                   'Content-Type': 'application/x-www-form-urlencoded' },
+        body,
       });
       const data = await r.json();
-      const session = (data.data || []).find((s) =>
-        s.client_reference_id === ref && s.payment_status === 'paid' && !claimedSessions.has(s.id));
-      if (!session) return sendJson(res, 404, { error: 'no_paid_session_yet' });
-      claimedSessions.add(session.id);
+      if (!r.ok || !data.url) return sendJson(res, 502, { error: 'stripe_checkout_failed' });
+      return sendJson(res, 200, { url: data.url, coins: n, priceOre });
+    } catch (e) {
+      return sendJson(res, 502, { error: 'stripe_checkout_failed' });
+    }
+  }
+  if (url.pathname === '/api/claim' && req.method === 'POST') {
+    const { id, pack, sessionId } = await readBody(req);
+    const isCustom = pack === 'custom' || !!sessionId;
+    if (!isCustom && !PACKS[pack]) return sendJson(res, 400, { error: 'unknown_pack' });
+    if (!STRIPE_SECRET_KEY) return sendJson(res, 503, { error: 'stripe_not_configured' });
+    try {
+      let session = null;
+      if (sessionId) {
+        const r = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`, {
+          headers: { Authorization: `Bearer ${STRIPE_SECRET_KEY}` },
+        });
+        if (r.ok) session = await r.json();
+      } else {
+        // Find a paid checkout session for this client+pack not yet claimed.
+        const ref = `${id}_${pack}`;
+        const r = await fetch('https://api.stripe.com/v1/checkout/sessions?limit=100', {
+          headers: { Authorization: `Bearer ${STRIPE_SECRET_KEY}` },
+        });
+        const data = await r.json();
+        session = (data.data || []).find((s) => !claimedSessions.has(s.id) &&
+          s.payment_status === 'paid' && (isCustom
+            ? s.metadata && s.metadata.kind === 'custom_coins' && s.metadata.client_id === String(id)
+            : s.client_reference_id === ref));
+      }
+      if (!session || session.payment_status !== 'paid' || claimedSessions.has(session.id)) {
+        return sendJson(res, 404, { error: 'no_paid_session_yet' });
+      }
       const w = wallet(id);
-      if (PACKS[pack].coins) w.coins += PACKS[pack].coins;
-      if (PACKS[pack].vipDays) w.vipUntil = Math.max(Date.now(), w.vipUntil) + PACKS[pack].vipDays * 864e5;
+      if (isCustom) {
+        // Verify the paid session really is this client's custom purchase and
+        // the amount paid matches the server-side price for those coins.
+        const coins = Number(session.metadata && session.metadata.coins);
+        if (!session.metadata || session.metadata.kind !== 'custom_coins' ||
+            session.metadata.client_id !== String(id) || !customCoinsValid(coins) ||
+            session.currency !== 'sek' || session.amount_total !== customPriceOre(coins)) {
+          return sendJson(res, 400, { error: 'session_mismatch' });
+        }
+        claimedSessions.add(session.id);
+        w.coins += coins;
+      } else {
+        if (session.client_reference_id !== `${id}_${pack}`) {
+          return sendJson(res, 400, { error: 'session_mismatch' });
+        }
+        claimedSessions.add(session.id);
+        if (PACKS[pack].coins) w.coins += PACKS[pack].coins;
+        if (PACKS[pack].vipDays) w.vipUntil = Math.max(Date.now(), w.vipUntil) + PACKS[pack].vipDays * 864e5;
+      }
       return sendJson(res, 200, walletView(id));
     } catch (e) {
       return sendJson(res, 502, { error: 'stripe_check_failed' });
