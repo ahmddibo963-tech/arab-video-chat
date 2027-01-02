@@ -171,8 +171,22 @@ async function getMedia(){
   if(localStream)$('local').srcObject=localStream;
   return !!localStream;
 }
+function filterCost(){
+  let c=0;
+  if($('wantGender').value!=='all')c+=6;
+  if(!FREE.includes($('wantCountry').value))c+=6;
+  return c;
+}
 async function start(withCam){
   $('camError').classList.add('hidden');
+  const w=await refreshWallet();
+  const cost=filterCost();
+  if(!w.owner&&!w.vip&&w.coins<cost){
+    $('camError').textContent='ما عندك عملات كافية لهالفلتر ('+cost+' عملات، رصيدك '+w.coins+'). اشحن من المتجر أو اختر «الكل» و«كل الدول» مجانًا.';
+    $('camError').classList.remove('hidden');
+    $('shop').classList.remove('hidden');
+    return;
+  }
   if(withCam){
     const ok=await getMedia();
     if(!ok){
@@ -188,6 +202,7 @@ $('startBtn').onclick=()=>start(true);
 $('startNoCam').onclick=()=>start(false);
 
 function connect(){
+  if(ws){try{ws.close();}catch(e){}}
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
   ws.onopen=()=>ws.send(JSON.stringify({t:'join',id:clientId,name:$('name').value||'زائر',
     gender:$('gender').value,country:$('country').value,
@@ -231,7 +246,7 @@ async function onSignal(data){
 }
 function closePeer(){if(pc){pc.close();pc=null;}$('remote').srcObject=null;}
 $('nextBtn').onclick=()=>{closePeer();status('عم نبحث عن شخص…');ws&&ws.send(JSON.stringify({t:'next'}));};
-$('stopBtn').onclick=()=>{ws&&ws.send(JSON.stringify({t:'stop'}));closePeer();$('call').classList.add('hidden');$('entry').classList.remove('hidden');};
+$('stopBtn').onclick=()=>{if(ws){try{ws.send(JSON.stringify({t:'stop'}));ws.close();}catch(e){}ws=null;}closePeer();$('call').classList.add('hidden');$('entry').classList.remove('hidden');refreshWallet();};
 $('muteMic').onclick=e=>{if(localStream){const t=localStream.getAudioTracks()[0];if(t){t.enabled=!t.enabled;e.target.textContent=t.enabled?'كتم المايك':'تشغيل المايك';}}};
 $('muteCam').onclick=e=>{if(localStream){const t=localStream.getVideoTracks()[0];if(t){t.enabled=!t.enabled;e.target.textContent=t.enabled?'إطفاء الكاميرا':'تشغيل الكاميرا';}}};
 $('blockBtn').onclick=()=>ws&&ws.send(JSON.stringify({t:'block'}));
