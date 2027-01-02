@@ -11,6 +11,7 @@ const OWNER_KEY = process.env.OWNER_KEY || '';
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || '';
 
 const PACKS = {
+  custom:   { custom: true, link: '' },
   coins6:   { coins: 6,   price: 1,  link: '' },
   coins10:  { coins: 10,  price: 2,  link: '' },
   coins40:  { coins: 40,  price: 6,  link: 'https://buy.stripe.com/28EcMYey22K54PS0e4eEo03' },
@@ -77,7 +78,9 @@ const server = http.createServer(async (req, res) => {
   }
   if (url.pathname === '/api/claim' && req.method === 'POST') {
     const { id, pack } = await readBody(req);
-    if (!PACKS[pack]) return sendJson(res, 400, { error: 'unknown_pack' });
+    const customMatch = /^custom_(\d+)$/.exec(pack || '');
+    const customCoins = customMatch ? parseInt(customMatch[1], 10) : 0;
+    if (!PACKS[pack] && !(customCoins >= 6 && customCoins <= 6000)) return sendJson(res, 400, { error: 'unknown_pack' });
     if (!STRIPE_SECRET_KEY) return sendJson(res, 503, { error: 'stripe_not_configured' });
     try {
       // Find a paid checkout session for this client+pack not yet claimed.
@@ -89,10 +92,15 @@ const server = http.createServer(async (req, res) => {
       const session = (data.data || []).find((s) =>
         s.client_reference_id === ref && s.payment_status === 'paid' && !claimedSessions.has(s.id));
       if (!session) return sendJson(res, 404, { error: 'no_paid_session_yet' });
+      if (customCoins) {
+        const neededOre = Math.ceil(customCoins / 6) * 100; // 6 coins = 1 kr
+        if ((session.amount_total || 0) < neededOre) return sendJson(res, 402, { error: 'amount_too_low' });
+      }
       claimedSessions.add(session.id);
       const w = wallet(id);
-      if (PACKS[pack].coins) w.coins += PACKS[pack].coins;
-      if (PACKS[pack].vipDays) w.vipUntil = Math.max(Date.now(), w.vipUntil) + PACKS[pack].vipDays * 864e5;
+      if (customCoins) w.coins += customCoins;
+      else if (PACKS[pack].coins) w.coins += PACKS[pack].coins;
+      if (PACKS[pack] && PACKS[pack].vipDays) w.vipUntil = Math.max(Date.now(), w.vipUntil) + PACKS[pack].vipDays * 864e5;
       return sendJson(res, 200, walletView(id));
     } catch (e) {
       return sendJson(res, 502, { error: 'stripe_check_failed' });
