@@ -20,6 +20,7 @@ header{display:flex;gap:10px;align-items:center;justify-content:space-between;pa
 .logo{font-weight:800;font-size:20px}.logo span{color:#22c55e}
 .pill{background:#1b2947;border-radius:999px;padding:6px 12px;font-size:14px}
 button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:700}
+a.btn{display:inline-block;cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:700;text-decoration:none}
 .green{background:#22c55e;color:#04150a}.dark{background:#1b2947;color:#eef2f7}.gold{background:#f59e0b;color:#1a1000}
 main{max-width:1100px;margin:0 auto;padding:16px}
 .card{background:#121e36;border:1px solid #22345c;border-radius:18px;padding:18px;margin-bottom:16px}
@@ -48,6 +49,7 @@ video{width:100%;aspect-ratio:4/3;background:#000;border-radius:16px;object-fit:
     <span class="pill hidden" id="vipBadge">👑 VIP</span>
     <span class="pill hidden" id="ownerBadge">⭐ المالك</span>
     <button class="green hidden" id="installBtn">📲 نزّل التطبيق</button>
+    <a class="btn green hidden" id="windowsBtn" href="/arab-video-chat-windows.zip" download="arab-video-chat-windows.zip">💻 نزّل للويندوز</a>
     <button class="dark" id="shopBtn">المتجر</button>
     <button class="dark" id="ownerBtn">🔑</button>
   </div>
@@ -72,6 +74,7 @@ video{width:100%;aspect-ratio:4/3;background:#000;border-radius:16px;object-fit:
     <p>بالضغط على «ابدأ المكالمة» تؤكد أن عمرك 18 سنة أو أكثر وتوافق على قواعد الاحترام: ممنوع العري والإساءة، والحظر نهائي وما في فك حظر مدفوع.</p>
     <button class="green" id="startBtn" style="width:100%">ابدأ المكالمة · عمري 18+ · السماح بالكاميرا والمايك</button>
     <p><button class="dark" id="startNoCam">الدخول بدون كاميرا ومايك (شات كتابي فقط)</button></p>
+    <p class="notice">💻 على الويندوز؟ <a href="/arab-video-chat-windows.zip" download="arab-video-chat-windows.zip" style="color:#22c55e;font-weight:800">نزّل البرنامج وحطّه على سطح المكتب</a> — فك الضغط واضغط INSTALL-APP.bat. 📱 على الجوال اضغط زر «نزّل التطبيق» فوق.</p>
     <p class="notice hidden" id="camError"></p>
   </section>
 
@@ -357,6 +360,14 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 (function () {
+  // Windows: download installer zip that puts a Desktop shortcut (INSTALL-APP.bat).
+  const winBtn = document.getElementById('windowsBtn');
+  if (/windows/i.test(navigator.userAgent)) {
+    winBtn.classList.remove('hidden');
+    winBtn.addEventListener('click', () => {
+      setTimeout(() => alert('نزل ملف الويندوز ✅\\n1) فك ضغط الملف بمجلد ثابت\\n2) اضغط مرتين على INSTALL-APP.bat\\n3) بيطلع لك أيقونة «Arab Video Chat» على سطح المكتب'), 600);
+    });
+  }
   const btn = document.getElementById('installBtn');
   const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   if (standalone) return;
