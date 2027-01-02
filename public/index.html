@@ -180,8 +180,30 @@ async function getMedia(){
   if(localStream)$('local').srcObject=localStream;
   return !!localStream;
 }
+// Paid-filter gate: checked BEFORE camera/searching so nobody enters a
+// search they cannot pay for. Server enforces the same rule on join/match.
+function selectedFilterCost(w){
+  if(w&&(w.owner||w.vip))return 0;
+  let c=0;
+  if($('wantGender').value!=='all')c+=6;
+  if(!FREE.includes($('wantCountry').value))c+=6;
+  return c;
+}
+async function ensureCanAffordFilter(){
+  let w;
+  try{w=await refreshWallet();}catch(e){w=null;}
+  const cost=selectedFilterCost(w);
+  if(cost>0&&(!w||w.coins<cost)){
+    $('shop').classList.remove('hidden');
+    $('shop').scrollIntoView({behavior:'smooth'});
+    alert('ما عندك عملات كافية لهالفلتر ('+cost+' عملات، رصيدك '+(w?w.coins:0)+'). اشحن عملات من المتجر أو اختر «الكل» / «كل الدول» المجاني.');
+    return false;
+  }
+  return true;
+}
 async function start(withCam){
   $('camError').classList.add('hidden');
+  if(!(await ensureCanAffordFilter()))return;
   if(withCam){
     const ok=await getMedia();
     if(!ok){
@@ -206,7 +228,17 @@ function connect(){
     if(m.t==='online')$('online').textContent=m.n;
     else if(m.t==='wallet')refreshWallet();
     else if(m.t==='waiting')status('عم نبحث عن شخص…');
-    else if(m.t==='need_coins'){status('ما عندك عملات كافية لهالفلتر ('+m.cost+' عملات). اشحن من المتجر أو اختر «الكل».');$('shop').classList.remove('hidden');}
+    else if(m.t==='need_coins'){
+      // Server blocked the paid filter: leave the search/call screen at once
+      // and prompt to buy instead of sitting in "searching".
+      closePeer();
+      if(ws){try{ws.close();}catch(e){}ws=null;}
+      $('call').classList.add('hidden');$('entry').classList.remove('hidden');
+      $('shop').classList.remove('hidden');
+      refreshWallet();
+      alert('ما عندك عملات كافية لهالفلتر ('+m.cost+' عملات). اشحن عملات من المتجر أو اختر «الكل» / «كل الدول» المجاني.');
+      $('shop').scrollIntoView({behavior:'smooth'});
+    }
     else if(m.t==='matched'){initiator=m.initiator;status('متصل مع '+m.partner.name+' · '+m.partner.country);await setupPeer();}
     else if(m.t==='signal')await onSignal(m.data);
     else if(m.t==='chat')addChat(m.text,'them');
@@ -239,7 +271,14 @@ async function onSignal(data){
   }else if(data.candidate){try{await pc.addIceCandidate(data.candidate);}catch(e){}}
 }
 function closePeer(){if(pc){pc.close();pc=null;}$('remote').srcObject=null;}
-$('nextBtn').onclick=()=>{closePeer();status('عم نبحث عن شخص…');ws&&ws.send(JSON.stringify({t:'next'}));};
+$('nextBtn').onclick=async()=>{
+  if(!(await ensureCanAffordFilter())){
+    closePeer();ws&&ws.send(JSON.stringify({t:'stop'}));
+    $('call').classList.add('hidden');$('entry').classList.remove('hidden');
+    return;
+  }
+  closePeer();status('عم نبحث عن شخص…');ws&&ws.send(JSON.stringify({t:'next'}));
+};
 $('stopBtn').onclick=()=>{ws&&ws.send(JSON.stringify({t:'stop'}));closePeer();$('call').classList.add('hidden');$('entry').classList.remove('hidden');};
 $('muteMic').onclick=e=>{if(localStream){const t=localStream.getAudioTracks()[0];if(t){t.enabled=!t.enabled;e.target.textContent=t.enabled?'كتم المايك':'تشغيل المايك';}}};
 $('muteCam').onclick=e=>{if(localStream){const t=localStream.getVideoTracks()[0];if(t){t.enabled=!t.enabled;e.target.textContent=t.enabled?'إطفاء الكاميرا':'تشغيل الكاميرا';}}};
