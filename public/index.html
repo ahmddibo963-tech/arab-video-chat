@@ -67,6 +67,16 @@ input:focus,select:focus{outline:2px solid rgba(34,197,94,.6);border-color:trans
   .controls{gap:7px;padding:9px}.controls button{padding:10px 12px;font-size:14px}
   .socials a{width:42px;height:42px}
 }
+
+/* Landing */
+#landing{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:90px 20px 110px;background:radial-gradient(70% 55% at 50% 30%,rgba(34,197,94,.30),transparent 65%),radial-gradient(50% 40% at 15% 85%,rgba(59,130,246,.35),transparent 60%),radial-gradient(50% 40% at 88% 80%,rgba(168,85,247,.30),transparent 60%)}
+#landing .hero-logo{font-size:52px;font-weight:900;line-height:1.15;text-shadow:0 8px 40px rgba(0,0,0,.5)}
+#landing .hero-logo span{color:#22c55e}
+#landing .tagline{font-size:19px;color:#dbe6f5;margin:14px 0 6px;line-height:1.8}
+#landing .hero-btns{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px;margin-top:28px}
+#landing .hero-btns button{padding:17px;font-size:18px;border-radius:16px}
+#landingStart{box-shadow:0 12px 36px rgba(34,197,94,.45)}
+@media(max-width:640px){#landing .hero-logo{font-size:38px}#landing .tagline{font-size:16px}}
 </style>
 </head>
 <body>
@@ -82,9 +92,20 @@ input:focus,select:focus{outline:2px solid rgba(34,197,94,.6);border-color:trans
     <button class="dark" id="ownerBtn">🔑</button>
   </div>
 </header>
-<main>
+<section id="landing">
+  <div class="hero-logo">Arab<br><span>Video Chat</span></div>
+  <p class="tagline">مكالمات فيديو عشوائية مع ناس من كل الوطن العربي<br>بدون تسجيل دخول · مجاني للكل وكل الدول</p>
+  <div class="hero-btns">
+    <button class="green" id="landingStart">ابدأ الدردشة 🎥</button>
+    <button class="dark" id="landingText">دخول كتابي بدون كاميرا</button>
+    <button class="gold" id="landingShop">المتجر 🪙</button>
+  </div>
+  <p class="legal" style="margin-top:22px">الدخول للبالغين 18+ فقط · ممنوع العري والإساءة</p>
+</section>
+<main class="hidden" id="setupMain">
   <section class="card" id="entry">
-    <h1>مكالمات فيديو عشوائية<br>مع ناس من كل الوطن العربي</h1>
+    <button class="dark" id="backBtn" style="padding:8px 14px;font-size:14px">→ رجوع</button>
+    <h1>اختر إعدادات الدردشة</h1>
     <p class="sub">بدون تسجيل دخول وبدون إيميل أو كلمة سر.<br>اسمح بالكاميرا والمايك حتى يشوفك ويسمعك الطرف الثاني.</p>
     <label>اسمك (اختياري)</label>
     <input id="name" placeholder="زائر" maxlength="30">
@@ -180,7 +201,7 @@ $('ownerBtn').onclick=async()=>{
 };
 
 // Shop
-const PACK_INFO=[['coins40','40 عملة',6],['coins65','65 عملة',10],['coins100','100 عملة',15],['coins500','500 عملة',59],['vip_monthly','VIP شهري 👑 فلاتر بدون حدود',49]];
+const PACK_INFO=[['coins6','6 عملات',1],['coins10','10 عملات',2],['coins40','40 عملة',6],['coins65','65 عملة',10],['coins100','100 عملة',15],['coins500','500 عملة',59],['vip_monthly','VIP شهري 👑 فلاتر بدون حدود',49]];
 let packLinks={};
 fetch('/api/packs').then(r=>r.json()).then(p=>{packLinks=p;renderPacks();});
 function renderPacks(){
@@ -192,6 +213,7 @@ function renderPacks(){
 window.buy=id=>{
   const link=packLinks[id]&&packLinks[id].link;
   if(link)window.open(link+'?client_reference_id='+encodeURIComponent(clientId+'_'+id),'_blank');
+  else alert('هالباقة لسا عم تتجهز، جرّب باقة ثانية هلا');
 };
 window.claim=async id=>{
   const r=await fetch('/api/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:clientId,pack:id})});
@@ -302,6 +324,13 @@ $('reportBtn').onclick=()=>ws&&ws.send(JSON.stringify({t:'report'}));
 function sendChat(){const v=$('chatInput').value.trim();if(!v||!ws)return;ws.send(JSON.stringify({t:'chat',text:v}));addChat(v,'me');$('chatInput').value='';}
 $('sendBtn').onclick=sendChat;
 $('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
+
+// Landing flow
+function showSetup(){$('landing').classList.add('hidden');$('setupMain').classList.remove('hidden');}
+$('landingStart').onclick=showSetup;
+$('landingText').onclick=showSetup;
+$('landingShop').onclick=()=>{$('shop').classList.remove('hidden');};
+$('backBtn').onclick=()=>{$('setupMain').classList.add('hidden');$('landing').classList.remove('hidden');};
 </script>
 </body>
 </html>
