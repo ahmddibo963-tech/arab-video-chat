@@ -127,14 +127,33 @@ function compatible(a, b) {
   if (a.blocked.has(b.id) || b.blocked.has(a.id)) return false;
   return true;
 }
+function canAfford(c) {
+  const cost = filterCost(c.prefs, wallet(c.id));
+  return { cost, ok: wallet(c.id).coins >= cost };
+}
 function tryMatch(ws) {
   const me = clients.get(ws);
+  if (!me) return;
+  // Server-side enforcement, re-checked at match time (not just on join):
+  // a paid filter with insufficient coins never enters the queue or a call.
+  const mine = canAfford(me);
+  if (!mine.ok) {
+    queue = queue.filter((q) => q !== ws);
+    return send(ws, { t: 'need_coins', cost: mine.cost, ...walletView(me.id) });
+  }
   queue = queue.filter((q) => q !== ws && clients.has(q) && !clients.get(q).partner);
   const idx = queue.findIndex((q) => compatible(me, clients.get(q)));
   if (idx === -1) { queue.push(ws); send(ws, { t: 'waiting' }); return; }
   const other = queue.splice(idx, 1)[0];
   const them = clients.get(other);
-  // charge filter costs
+  const theirs = canAfford(them);
+  if (!theirs.ok) {
+    // Queued partner can no longer afford their paid filter: block them and
+    // keep searching for this user instead of matching/charging either side.
+    send(other, { t: 'need_coins', cost: theirs.cost, ...walletView(them.id) });
+    return tryMatch(ws);
+  }
+  // charge filter costs (both sides verified affordable above)
   for (const [sock, c] of [[ws, me], [other, them]]) {
     const cost = filterCost(c.prefs, wallet(c.id));
     if (cost > 0) wallet(c.id).coins -= cost;
@@ -169,11 +188,11 @@ wss.on('connection', (ws) => {
       me.prefs = { wantGender: ['all','male','female'].includes(m.wantGender) ? m.wantGender : 'all',
                    wantCountry: String(m.wantCountry || 'كل الدول').slice(0, 40) };
       me.blocked = new Set(Array.isArray(m.blocked) ? m.blocked.slice(0, 200) : []);
+      leavePartner(ws);
       const cost = filterCost(me.prefs, wallet(me.id));
       if (wallet(me.id).coins < cost) {
         return send(ws, { t: 'need_coins', cost, ...walletView(me.id) });
       }
-      leavePartner(ws);
       tryMatch(ws);
     } else if (m.t === 'signal' && me.partner) {
       send(me.partner, { t: 'signal', data: m.data });
