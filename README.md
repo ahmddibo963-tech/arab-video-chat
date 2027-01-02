@@ -28,5 +28,5 @@
 
 ## التنزيل كتطبيق (جوال + كمبيوتر)
 - **الجوال:** البرنامج PWA — افتح الرابط بـSafari (آيفون) ← مشاركة ← «إضافة إلى الشاشة الرئيسية»، أو بـChrome (أندرويد) ← زر «📲 نزّل التطبيق». بيفتح بملء الشاشة بأيقونته، والكاميرا/المايك بيشتغلوا عادي (HTTPS).
-- **الكمبيوتر:** ملف `arab-video-chat-desktop.zip` فيه `INSTALL-APP.bat` بيحط أيقونة «Arab Video Chat» على سطح المكتب بتفتح البرنامج بنافذة تطبيق (Chrome/Edge `--app`) على https://arab-video-chat.onrender.com.
+- **الكمبيوتر (Windows):** زر «💻 نزّل للويندوز» بالهيدر (بيطلع على الويندوز) ورابط بصفحة الدخول بينزّلوا `public/arab-video-chat-windows.zip` من نفس الموقع؛ فك ضغطه بمجلد ثابت واضغط `INSTALL-APP.bat` بيحط أيقونة «Arab Video Chat» على سطح المكتب بتفتح البرنامج بنافذة تطبيق (Chrome/Edge `--app`) على https://arab-video-chat.onrender.com.
 - ملفات الـPWA: `public/manifest.webmanifest` + أيقونات 192/512/maskable/apple-touch + `public/sw.js` (ما بيخزّن API ولا WebSocket، والصفحة network-first فالتحديثات بتوصل فوراً).

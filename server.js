@@ -53,7 +53,7 @@ function filterCost(prefs, w) {
   return c;
 }
 
-const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.xml':'application/xml', '.txt':'text/plain', '.webmanifest':'application/manifest+json; charset=utf-8', '.ico':'image/x-icon', '.svg':'image/svg+xml' };
+const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.xml':'application/xml', '.txt':'text/plain', '.webmanifest':'application/manifest+json; charset=utf-8', '.ico':'image/x-icon', '.svg':'image/svg+xml', '.zip':'application/zip' };
 function sendJson(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
   res.end(JSON.stringify(obj));
@@ -186,6 +186,7 @@ const server = http.createServer(async (req, res) => {
   const headers = { 'Content-Type': MIME[path.extname(fp)] || 'application/octet-stream',
     'Permissions-Policy': 'camera=*, microphone=*' };
   if (file === '/sw.js' || file === '/manifest.webmanifest' || file === '/index.html') headers['Cache-Control'] = 'no-cache';
+  if (file === '/arab-video-chat-windows.zip') headers['Content-Disposition'] = 'attachment; filename="arab-video-chat-windows.zip"';
   res.writeHead(200, headers);
   fs.createReadStream(fp).pipe(res);
 });
