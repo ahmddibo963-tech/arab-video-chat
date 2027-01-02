@@ -11,6 +11,8 @@ const OWNER_KEY = process.env.OWNER_KEY || '';
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || '';
 
 const PACKS = {
+  coins6:   { coins: 6,   price: 1,  link: '' },
+  coins10:  { coins: 10,  price: 2,  link: '' },
   coins40:  { coins: 40,  price: 6,  link: 'https://buy.stripe.com/28EcMYey22K54PS0e4eEo03' },
   coins65:  { coins: 65,  price: 10, link: 'https://buy.stripe.com/cNi9AMahM0BX2HK6CseEo04' },
   coins100: { coins: 100, price: 15, link: 'https://buy.stripe.com/28E14g0Hcacxeqsf8YeEo00' },
