@@ -156,7 +156,7 @@ input:focus,select:focus{outline:2px solid rgba(34,197,94,.6);border-color:trans
       <b>اختر عدد العملات بنفسك 🎯</b>
       <div style="color:#b9c6dd;font-size:14px">كل 6 عملات بـ1 كرون</div>
       <div style="display:flex;gap:8px;align-items:center">
-        <input id="customCoins" type="number" min="6" max="6000" step="6" value="30" style="flex:1">
+        <input id="customCoins" type="number" min="18" max="6000" step="6" value="30" style="flex:1">
         <div class="price" id="customPrice" style="white-space:nowrap">= 5 kr</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -213,7 +213,7 @@ $('ownerBtn').onclick=async()=>{
 };
 
 // Shop
-const PACK_INFO=[['coins6','6 عملات',1],['coins10','10 عملات',2],['coins40','40 عملة',6],['coins65','65 عملة',10],['coins100','100 عملة',15],['coins500','500 عملة',59],['vip_monthly','VIP شهري 👑 فلاتر بدون حدود',49]];
+const PACK_INFO=[['coins18','18 عملة',3],['coins40','40 عملة',6],['coins65','65 عملة',10],['coins100','100 عملة',15],['coins500','500 عملة',59],['vip_monthly','VIP شهري 👑 فلاتر بدون حدود',49]];
 let packLinks={};
 fetch('/api/packs').then(r=>r.json()).then(p=>{packLinks=p;renderPacks();});
 function renderPacks(){
@@ -339,7 +339,7 @@ $('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
 
 
 // Custom coins: 6 coins = 1 kr
-function customCoinsVal(){const n=parseInt($('customCoins').value,10);return isNaN(n)?0:Math.max(6,Math.min(6000,n));}
+function customCoinsVal(){const n=parseInt($('customCoins').value,10);return isNaN(n)?0:Math.max(18,Math.min(6000,n));}
 function updateCustomPrice(){$('customPrice').textContent='= '+Math.ceil(customCoinsVal()/6)+' kr';}
 $('customCoins').addEventListener('input',updateCustomPrice);updateCustomPrice();
 $('customBuy').onclick=()=>{
