@@ -12,8 +12,7 @@ const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || '';
 
 const PACKS = {
   custom:   { custom: true, link: '' },
-  coins6:   { coins: 6,   price: 1,  link: '' },
-  coins10:  { coins: 10,  price: 2,  link: '' },
+  coins18:  { coins: 18,  price: 3,  link: 'https://buy.stripe.com/aFa00cahMckF3LO9OEeEo05' },
   coins40:  { coins: 40,  price: 6,  link: 'https://buy.stripe.com/28EcMYey22K54PS0e4eEo03' },
   coins65:  { coins: 65,  price: 10, link: 'https://buy.stripe.com/cNi9AMahM0BX2HK6CseEo04' },
   coins100: { coins: 100, price: 15, link: 'https://buy.stripe.com/28E14g0Hcacxeqsf8YeEo00' },
@@ -80,7 +79,7 @@ const server = http.createServer(async (req, res) => {
     const { id, pack } = await readBody(req);
     const customMatch = /^custom_(\d+)$/.exec(pack || '');
     const customCoins = customMatch ? parseInt(customMatch[1], 10) : 0;
-    if (!PACKS[pack] && !(customCoins >= 6 && customCoins <= 6000)) return sendJson(res, 400, { error: 'unknown_pack' });
+    if (!PACKS[pack] && !(customCoins >= 18 && customCoins <= 6000)) return sendJson(res, 400, { error: 'unknown_pack' });
     if (!STRIPE_SECRET_KEY) return sendJson(res, 503, { error: 'stripe_not_configured' });
     try {
       // Find a paid checkout session for this client+pack not yet claimed.
