@@ -116,7 +116,12 @@ let queue = [];
 
 function send(ws, obj) { if (ws.readyState === 1) ws.send(JSON.stringify(obj)); }
 function broadcastOnline() { for (const ws of clients.keys()) send(ws, { t: 'online', n: clients.size }); }
+function canAfford(c) {
+  const cost = filterCost(c.prefs, wallet(c.id));
+  return { cost, ok: wallet(c.id).coins >= cost };
+}
 function compatible(a, b) {
+  if (a.id && a.id === b.id) return false;
   const pa = a.prefs, pb = b.prefs;
   if (pa.wantGender !== 'all' && pa.wantGender !== b.gender) return false;
   if (pb.wantGender !== 'all' && pb.wantGender !== a.gender) return false;
@@ -127,12 +132,33 @@ function compatible(a, b) {
 }
 function tryMatch(ws) {
   const me = clients.get(ws);
+  if (!me || me.partner) return;
+  // Re-check the balance at match time, not only at join time: a queued
+  // user's balance may have been spent by another tab/connection meanwhile,
+  // and a paid filter must never connect (or go negative) without coins.
+  const mine = canAfford(me);
+  if (!mine.ok) {
+    queue = queue.filter((q) => q !== ws);
+    send(ws, { t: 'need_coins', cost: mine.cost, ...walletView(me.id) });
+    return;
+  }
   queue = queue.filter((q) => q !== ws && clients.has(q) && !clients.get(q).partner);
-  const idx = queue.findIndex((q) => compatible(me, clients.get(q)));
-  if (idx === -1) { queue.push(ws); send(ws, { t: 'waiting' }); return; }
-  const other = queue.splice(idx, 1)[0];
+  let other = null;
+  while (true) {
+    const idx = queue.findIndex((q) => compatible(me, clients.get(q)));
+    if (idx === -1) break;
+    const candidate = queue.splice(idx, 1)[0];
+    const theirs = canAfford(clients.get(candidate));
+    if (!theirs.ok) {
+      send(candidate, { t: 'need_coins', cost: theirs.cost, ...walletView(clients.get(candidate).id) });
+      continue;
+    }
+    other = candidate;
+    break;
+  }
+  if (!other) { queue.push(ws); send(ws, { t: 'waiting' }); return; }
   const them = clients.get(other);
-  // charge filter costs
+  // charge filter costs (both balances were just verified above)
   for (const [sock, c] of [[ws, me], [other, them]]) {
     const cost = filterCost(c.prefs, wallet(c.id));
     if (cost > 0) wallet(c.id).coins -= cost;
@@ -169,6 +195,9 @@ wss.on('connection', (ws) => {
       me.blocked = new Set(Array.isArray(m.blocked) ? m.blocked.slice(0, 200) : []);
       const cost = filterCost(me.prefs, wallet(me.id));
       if (wallet(me.id).coins < cost) {
+        // Remove any stale queue entry/partner first: updating prefs to a
+        // paid filter must not leave this socket matchable from the queue.
+        leavePartner(ws);
         return send(ws, { t: 'need_coins', cost, ...walletView(me.id) });
       }
       leavePartner(ws);
