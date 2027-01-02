@@ -11,8 +11,6 @@ const OWNER_KEY = process.env.OWNER_KEY || '';
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || '';
 
 const PACKS = {
-  custom:   { custom: true, link: '' },
-  coins18:  { coins: 18,  price: 3,  link: 'https://buy.stripe.com/aFa00cahMckF3LO9OEeEo05' },
   coins40:  { coins: 40,  price: 6,  link: 'https://buy.stripe.com/28EcMYey22K54PS0e4eEo03' },
   coins65:  { coins: 65,  price: 10, link: 'https://buy.stripe.com/cNi9AMahM0BX2HK6CseEo04' },
   coins100: { coins: 100, price: 15, link: 'https://buy.stripe.com/28E14g0Hcacxeqsf8YeEo00' },
@@ -42,7 +40,7 @@ function filterCost(prefs, w) {
   return c;
 }
 
-const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.xml':'application/xml', '.txt':'text/plain' };
+const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.xml':'application/xml', '.txt':'text/plain', '.webmanifest':'application/manifest+json; charset=utf-8', '.ico':'image/x-icon', '.svg':'image/svg+xml' };
 function sendJson(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
   res.end(JSON.stringify(obj));
@@ -77,9 +75,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (url.pathname === '/api/claim' && req.method === 'POST') {
     const { id, pack } = await readBody(req);
-    const customMatch = /^custom_(\d+)$/.exec(pack || '');
-    const customCoins = customMatch ? parseInt(customMatch[1], 10) : 0;
-    if (!PACKS[pack] && !(customCoins >= 18 && customCoins <= 6000)) return sendJson(res, 400, { error: 'unknown_pack' });
+    if (!PACKS[pack]) return sendJson(res, 400, { error: 'unknown_pack' });
     if (!STRIPE_SECRET_KEY) return sendJson(res, 503, { error: 'stripe_not_configured' });
     try {
       // Find a paid checkout session for this client+pack not yet claimed.
@@ -91,15 +87,10 @@ const server = http.createServer(async (req, res) => {
       const session = (data.data || []).find((s) =>
         s.client_reference_id === ref && s.payment_status === 'paid' && !claimedSessions.has(s.id));
       if (!session) return sendJson(res, 404, { error: 'no_paid_session_yet' });
-      if (customCoins) {
-        const neededOre = Math.ceil(customCoins / 6) * 100; // 6 coins = 1 kr
-        if ((session.amount_total || 0) < neededOre) return sendJson(res, 402, { error: 'amount_too_low' });
-      }
       claimedSessions.add(session.id);
       const w = wallet(id);
-      if (customCoins) w.coins += customCoins;
-      else if (PACKS[pack].coins) w.coins += PACKS[pack].coins;
-      if (PACKS[pack] && PACKS[pack].vipDays) w.vipUntil = Math.max(Date.now(), w.vipUntil) + PACKS[pack].vipDays * 864e5;
+      if (PACKS[pack].coins) w.coins += PACKS[pack].coins;
+      if (PACKS[pack].vipDays) w.vipUntil = Math.max(Date.now(), w.vipUntil) + PACKS[pack].vipDays * 864e5;
       return sendJson(res, 200, walletView(id));
     } catch (e) {
       return sendJson(res, 502, { error: 'stripe_check_failed' });
@@ -113,8 +104,10 @@ const server = http.createServer(async (req, res) => {
   if (!fp.startsWith(path.join(__dirname, 'public')) || !fs.existsSync(fp) || fs.statSync(fp).isDirectory()) {
     res.writeHead(404); return res.end('Not found');
   }
-  res.writeHead(200, { 'Content-Type': MIME[path.extname(fp)] || 'application/octet-stream',
-    'Permissions-Policy': 'camera=*, microphone=*' });
+  const headers = { 'Content-Type': MIME[path.extname(fp)] || 'application/octet-stream',
+    'Permissions-Policy': 'camera=*, microphone=*' };
+  if (file === '/sw.js' || file === '/manifest.webmanifest' || file === '/index.html') headers['Cache-Control'] = 'no-cache';
+  res.writeHead(200, headers);
   fs.createReadStream(fp).pipe(res);
 });
 
@@ -125,12 +118,7 @@ let queue = [];
 
 function send(ws, obj) { if (ws.readyState === 1) ws.send(JSON.stringify(obj)); }
 function broadcastOnline() { for (const ws of clients.keys()) send(ws, { t: 'online', n: clients.size }); }
-function canAfford(c) {
-  const cost = filterCost(c.prefs, wallet(c.id));
-  return { cost, ok: wallet(c.id).coins >= cost };
-}
 function compatible(a, b) {
-  if (a.id && a.id === b.id) return false;
   const pa = a.prefs, pb = b.prefs;
   if (pa.wantGender !== 'all' && pa.wantGender !== b.gender) return false;
   if (pb.wantGender !== 'all' && pb.wantGender !== a.gender) return false;
@@ -141,33 +129,12 @@ function compatible(a, b) {
 }
 function tryMatch(ws) {
   const me = clients.get(ws);
-  if (!me || me.partner) return;
-  // Re-check the balance at match time, not only at join time: a queued
-  // user's balance may have been spent by another tab/connection meanwhile,
-  // and a paid filter must never connect (or go negative) without coins.
-  const mine = canAfford(me);
-  if (!mine.ok) {
-    queue = queue.filter((q) => q !== ws);
-    send(ws, { t: 'need_coins', cost: mine.cost, ...walletView(me.id) });
-    return;
-  }
   queue = queue.filter((q) => q !== ws && clients.has(q) && !clients.get(q).partner);
-  let other = null;
-  while (true) {
-    const idx = queue.findIndex((q) => compatible(me, clients.get(q)));
-    if (idx === -1) break;
-    const candidate = queue.splice(idx, 1)[0];
-    const theirs = canAfford(clients.get(candidate));
-    if (!theirs.ok) {
-      send(candidate, { t: 'need_coins', cost: theirs.cost, ...walletView(clients.get(candidate).id) });
-      continue;
-    }
-    other = candidate;
-    break;
-  }
-  if (!other) { queue.push(ws); send(ws, { t: 'waiting' }); return; }
+  const idx = queue.findIndex((q) => compatible(me, clients.get(q)));
+  if (idx === -1) { queue.push(ws); send(ws, { t: 'waiting' }); return; }
+  const other = queue.splice(idx, 1)[0];
   const them = clients.get(other);
-  // charge filter costs (both balances were just verified above)
+  // charge filter costs
   for (const [sock, c] of [[ws, me], [other, them]]) {
     const cost = filterCost(c.prefs, wallet(c.id));
     if (cost > 0) wallet(c.id).coins -= cost;
@@ -204,9 +171,6 @@ wss.on('connection', (ws) => {
       me.blocked = new Set(Array.isArray(m.blocked) ? m.blocked.slice(0, 200) : []);
       const cost = filterCost(me.prefs, wallet(me.id));
       if (wallet(me.id).coins < cost) {
-        // Remove any stale queue entry/partner first: updating prefs to a
-        // paid filter must not leave this socket matchable from the queue.
-        leavePartner(ws);
         return send(ws, { t: 'need_coins', cost, ...walletView(me.id) });
       }
       leavePartner(ws);
